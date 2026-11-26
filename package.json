@@ -1,0 +1,12 @@
+{
+  "name": "telugu-song-sheet-generator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Telugu song sheet generator with an automatic lyrics helper",
+  "scripts": {
+    "start": "node lyrics-server.js"
+  },
+  "dependencies": {
+    "playwright-core": "^1.49.0"
+  }
+}

@@ -584,6 +584,255 @@
       flex: 1 1 50%;
       min-width: 0;
     }
+
+    /* SERVICE IMPORTER (top, centered) */
+    .importer {
+      max-width: 1100px;
+      margin: 0 auto 28px;
+    }
+
+    .importer-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: #1e3a8a;
+      text-align: center;
+      margin-bottom: 6px;
+    }
+
+    .importer-intro {
+      text-align: center;
+      color: #475569;
+      font-size: 14px;
+      margin: 0 0 18px;
+      line-height: 1.6;
+    }
+
+    .upload-zone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      border: 3px dashed #a5b4fc;
+      border-radius: 16px;
+      padding: 28px 20px;
+      background: #f5f8ff;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s ease;
+      margin: 0;
+    }
+
+    .upload-zone:hover,
+    .upload-zone.drag-over {
+      border-color: #1e40af;
+      background: #eef2ff;
+    }
+
+    .upload-zone.busy {
+      cursor: wait;
+      opacity: 0.8;
+    }
+
+    .upload-icon {
+      font-size: 40px;
+    }
+
+    .upload-text {
+      font-size: 16px;
+      font-weight: 700;
+      color: #1e3a8a;
+    }
+
+    .upload-sub {
+      font-size: 13px;
+      font-weight: 500;
+      color: #64748b;
+    }
+
+    #importPreview {
+      max-height: 220px;
+      max-width: 100%;
+      border-radius: 10px;
+      margin-top: 8px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+    }
+
+    .import-status {
+      min-height: 1.5em;
+      margin: 12px 0;
+      text-align: center;
+      font-weight: 600;
+      color: #1e3a8a;
+      font-size: 14px;
+    }
+
+    .raw-text-box {
+      margin-bottom: 18px;
+    }
+
+    .raw-text-box summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: #4338ca;
+      font-size: 14px;
+      padding: 8px 0;
+    }
+
+    .import-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 14px;
+    }
+
+    .import-grid textarea {
+      min-height: 160px;
+    }
+
+    @media (max-width: 900px) {
+      .import-grid,
+      .lyric-cards {
+        grid-template-columns: 1fr !important;
+      }
+    }
+
+    .small-note {
+      font-size: 13px;
+      color: #64748b;
+      margin: 4px 0 18px;
+    }
+
+    .lyric-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .lyric-card {
+      background: #ffffff;
+      border: 2px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .lyric-card.has-lyrics {
+      border-color: #a5b4fc;
+    }
+
+    .lyric-card.added {
+      border-color: #10b981;
+      background: #f0fdf4;
+    }
+
+    .lyric-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .lyric-card-title {
+      font-weight: 800;
+      color: #1e3a8a;
+      font-size: 15px;
+      overflow-wrap: anywhere;
+    }
+
+    .lyric-badge {
+      font-size: 12px;
+      font-weight: 700;
+      color: #64748b;
+      white-space: nowrap;
+    }
+
+    .lyric-card.added .lyric-badge {
+      color: #059669;
+    }
+
+    .lyric-card textarea {
+      min-height: 150px;
+    }
+
+    .import-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%);
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      text-decoration: none;
+      align-self: flex-start;
+    }
+
+    .btn-link:hover {
+      box-shadow: 0 6px 20px rgba(30, 64, 175, 0.4);
+    }
+
+    .btn-secondary {
+      background: linear-gradient(135deg, #64748b 0%, #475569 100%);
+    }
+
+    .lyric-card.from-library {
+      border-color: #f59e0b;
+      background: #fffbeb;
+    }
+
+    .lyric-card.from-library .lyric-badge {
+      color: #b45309;
+    }
+
+    .lyric-card.searching {
+      border-color: #6366f1;
+      background: #eef2ff;
+    }
+
+    .lyric-card.not-found {
+      border-color: #fca5a5;
+    }
+
+    .lyric-card.not-found .lyric-badge {
+      color: #dc2626;
+    }
+
+    .source-link {
+      font-size: 12px;
+      color: #4338ca;
+      overflow-wrap: anywhere;
+    }
+
+    .library-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 2px solid #e0e7ff;
+      font-size: 14px;
+      font-weight: 700;
+      color: #1e3a8a;
+    }
+
+    .library-bar button {
+      padding: 8px 14px;
+      font-size: 13px;
+    }
   </style>
 </head>
 <body>
@@ -591,6 +840,64 @@
     <div class="no-print">
       <h1>✨ Song Sheet Generator</h1>
       <div class="subtitle">Telugu • Lyrics Only • A4 • Print-Ready</div>
+
+      <!-- TOP: Service list importer -->
+      <div class="importer">
+        <div class="card">
+          <div class="importer-title">📷 Import Service List</div>
+          <p class="importer-intro">Upload a photo of the service list. It is read automatically and every song (including Message and Offering songs) gets its own search card.</p>
+
+          <label class="upload-zone" id="uploadZone">
+            <input type="file" id="imageFile" accept="image/*" hidden>
+            <span class="upload-icon">📤</span>
+            <span class="upload-text">Click to choose an image, or drop it here</span>
+            <span class="upload-sub">Telugu + English • Internet needed the first time</span>
+            <img id="importPreview" alt="Uploaded service list" hidden>
+          </label>
+
+          <div id="importStatus" class="import-status" role="status" aria-live="polite"></div>
+
+          <details class="raw-text-box" id="rawTextBox">
+            <summary>✏️ Recognized text (paste or correct it here)</summary>
+            <textarea id="rawText" placeholder="Example:&#10;Date: 8th Nov 2026 - Morning &amp; Evening Service&#10;Songs&#10;పల్లెలాయ స్తుతి మహిమ&#10;...&#10;Message&#10;...&#10;Offering&#10;..."></textarea>
+            <div class="import-actions">
+              <button id="organizeBtn" type="button">🔄 Organize into sections</button>
+            </div>
+          </details>
+
+          <div id="sectionsBox" hidden>
+            <div class="form-group">
+              <label for="serviceDate">📅 Date / Service</label>
+              <input type="text" id="serviceDate" placeholder="e.g. 8th Nov 2026 - Morning &amp; Evening Service">
+            </div>
+            <div class="form-group">
+              <label for="songNames">🎵 All songs (one per line, including Message and Offering songs)</label>
+              <textarea id="songNames" placeholder="One song per line" style="min-height: 220px;"></textarea>
+            </div>
+            <p class="small-note">You can fix, add or remove songs above. The song cards below update when you click outside the box.</p>
+
+            <div class="section-title">🔍 Songs: lyrics</div>
+            <div class="import-actions" style="margin-top: 0; margin-bottom: 8px;">
+              <button id="autoFindBtn" type="button">🤖 Find all lyrics automatically</button>
+            </div>
+            <div id="autoStatus" class="import-status" role="status" aria-live="polite"></div>
+            <div id="lyricCards" class="lyric-cards"></div>
+
+            <div class="import-actions">
+              <button id="addImportedBtn" type="button" class="btn-success">✅ Add reviewed songs to sheet</button>
+              <button id="resetImportBtn" type="button" class="btn-secondary">🆕 Start new import</button>
+            </div>
+            <div id="addStatus" class="import-status" role="status" aria-live="polite"></div>
+          </div>
+
+          <div class="library-bar">
+            <span>📚 Song library: <span id="libraryCount">0</span> songs</span>
+            <button id="exportLibraryBtn" type="button" class="btn-secondary">⬇️ Backup</button>
+            <button id="importLibraryBtn" type="button" class="btn-secondary">⬆️ Restore</button>
+            <input type="file" id="libraryFile" accept=".json,application/json" hidden>
+          </div>
+        </div>
+      </div>
 
       <div class="wrapper">
         <div class="left-right-section">
@@ -617,8 +924,7 @@
               </div>
 
               <button id="addSongBtn" class="btn-full btn-success">✅ Add Song</button>
-              <div class="hint">✏️ After adding, you can edit or delete songs from the list below.</div>
-            </div>
+              <div class="hint">✏️ After adding, you can edit or delete songs from the list below.</div>            </div>
 
             <div class="section">
               <div class="section-title">⚙️ Settings</div>
@@ -806,6 +1112,7 @@
       }
 
       songs.push({ lyrics, sizeAdjust: 0 });
+      if (window.addToLibrary) window.addToLibrary(lyrics.split('\n')[0], lyrics);
       songLyricsInput.value = "";
       songLyricsInput.focus();
       renderSongsList();
@@ -861,6 +1168,7 @@
       }
 
       songs[editingIndex] = { lyrics, sizeAdjust: songs[editingIndex].sizeAdjust || 0 };
+      if (window.addToLibrary) window.addToLibrary(lyrics.split('\n')[0], lyrics);
       closeEditModal();
       renderSongsList();
       generateSheets();
@@ -1109,6 +1417,698 @@
     }
 
     loadFromStorage();
+  </script>
+
+  <!-- SERVICE IMPORTER LOGIC -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" crossorigin="anonymous"></script>
+  <script>
+    (function () {
+      const $ = (id) => document.getElementById(id);
+      const imageFile = $("imageFile");
+      const uploadZone = $("uploadZone");
+      const importPreview = $("importPreview");
+      const importStatus = $("importStatus");
+      const rawText = $("rawText");
+      const rawTextBox = $("rawTextBox");
+      const sectionsBox = $("sectionsBox");
+      const serviceDate = $("serviceDate");
+      const songNames = $("songNames");
+      const lyricCards = $("lyricCards");
+      const addStatus = $("addStatus");
+      const DRAFT_KEY = "songGenServiceDraft";
+
+      let lyricEntries = [];
+      let busy = false;
+      let previewUrl = null;
+
+      function cleanLines(text) {
+        return text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      }
+
+      function escapeHTML(value) {
+        return String(value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      }
+
+      // ---------- SONG LIBRARY (auto-fill lyrics for songs used before) ----------
+      const LIBRARY_KEY = "songGenLibrary";
+      const MATCH_THRESHOLD = 0.6;
+      let library = [];
+
+      // Remove spaces, numbers, punctuation and invisible characters so small OCR differences still match.
+      function normalizeTitle(text) {
+        return String(text || "")
+          .toLocaleLowerCase()
+          .replace(/[​-‍﻿]/g, "")
+          .replace(/[0-9\s.,:;!?'"“”‘’()\[\]{}\-–—_\/\\|*#@&~`+=<>]/g, "");
+      }
+
+      function bigrams(s) {
+        const map = new Map();
+        for (let i = 0; i < s.length - 1; i++) {
+          const g = s.slice(i, i + 2);
+          map.set(g, (map.get(g) || 0) + 1);
+        }
+        return map;
+      }
+
+      // Score 0..1 for how alike two normalized titles are.
+      function similarity(a, b) {
+        if (!a || !b) return 0;
+        if (a === b) return 1;
+        const shorter = a.length <= b.length ? a : b;
+        const longer = a.length <= b.length ? b : a;
+        if (shorter.length >= 6 && longer.startsWith(shorter)) return 0.9;
+        if (a.length < 2 || b.length < 2) return 0;
+        const A = bigrams(a), B = bigrams(b);
+        let overlap = 0;
+        A.forEach((count, g) => { overlap += Math.min(count, B.get(g) || 0); });
+        return (2 * overlap) / (a.length - 1 + b.length - 1);
+      }
+
+      function loadLibrary() {
+        try {
+          const data = JSON.parse(localStorage.getItem(LIBRARY_KEY) || "[]");
+          library = Array.isArray(data) ? data.filter((s) => s && s.lyrics) : [];
+        } catch (_) { library = []; }
+      }
+
+      function saveLibrary() {
+        try { localStorage.setItem(LIBRARY_KEY, JSON.stringify(library)); } catch (_) { /* storage full */ }
+        $("libraryCount").textContent = library.length;
+      }
+
+      function addToLibrary(title, lyrics, skipSave) {
+        lyrics = String(lyrics || "").trim();
+        if (!lyrics) return;
+        const firstLine = lyrics.split(/\r?\n/)[0];
+        const keys = [...new Set([normalizeTitle(title), normalizeTitle(firstLine)].filter(Boolean))];
+        if (!keys.length) return;
+        const existing = library.find((item) => item.keys.some((k) => keys.includes(k)));
+        if (existing) {
+          existing.lyrics = lyrics;
+          existing.keys = [...new Set(existing.keys.concat(keys))];
+          if (title) existing.title = String(title).trim();
+          existing.updatedAt = new Date().toISOString();
+        } else {
+          library.push({ title: String(title || firstLine).trim(), lyrics, keys, updatedAt: new Date().toISOString() });
+        }
+        if (!skipSave) saveLibrary();
+      }
+      window.addToLibrary = addToLibrary;
+
+      function findInLibrary(title) {
+        const key = normalizeTitle(title);
+        let best = null;
+        for (const item of library) {
+          for (const k of item.keys) {
+            const score = similarity(key, k);
+            if (!best || score > best.score) best = { item, score };
+          }
+        }
+        return best && best.score >= MATCH_THRESHOLD ? best : null;
+      }
+
+      // Fill empty song cards with lyrics from the library. Returns how many were filled.
+      function autoFillFromLibrary() {
+        let filled = 0;
+        lyricEntries.forEach((entry) => {
+          if (entry.added || entry.lyrics.trim()) return;
+          const match = findInLibrary(entry.title);
+          if (match) {
+            entry.lyrics = match.item.lyrics;
+            entry.source = "library";
+            entry.matchScore = Math.round(match.score * 100);
+            filled++;
+          }
+        });
+        return filled;
+      }
+
+      function libraryMessage(filled) {
+        const total = lyricEntries.length;
+        const missing = lyricEntries.filter((e) => !e.lyrics.trim()).length;
+        if (!total) return "";
+        if (!missing) return "📚 Lyrics found for all " + total + " songs. Check them, then add to the sheet.";
+        return "📚 Lyrics found for " + filled + " of " + total + " songs. Search and paste the other " + missing + ".";
+      }
+
+      function exportLibrary() {
+        const blob = new Blob([JSON.stringify(library, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "song-library-" + new Date().toISOString().slice(0, 10) + ".json";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      }
+
+      function importLibrary(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(reader.result);
+            if (!Array.isArray(data)) throw new Error("not a list");
+            const before = library.length;
+            data.forEach((s) => s && addToLibrary(s.title, s.lyrics, true));
+            saveLibrary();
+            const filled = autoFillFromLibrary();
+            if (filled) { renderLyricCards(); saveDraft(); }
+            alert("Library restored: " + (library.length - before) + " new song(s), " + library.length + " total.");
+          } catch (_) {
+            alert("That file is not a song library backup.");
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      // ---------- LYRICS CLEANUP (runs when songs are added to the sheet) ----------
+      // Removes repeat markers such as ||ఎంత||, "హల్లేలూయా", ...కుతూహల..., labels like పల్లవి: and
+      // verse numbers, removes the empty lines inside a verse, and keeps one empty line between verses.
+      const MARK = "\u0001";
+      const LABEL_RE = /^(పల్లవి|అనుపల్లవి|చరణం|చరణము|చరణాలు|pallavi|charanam|chorus|verse|stanza)\s*\d*\s*[:：.\-–)]*\s*/i;
+      const NUMBER_RE = /^\d{1,2}\s*[.)]\s*/;
+
+      function isEllipsisMarker(line) {
+        // e.g. "...కుతూహల...", "…ప్రేమతో …", ".ప్రేమతో" — a short line that starts or ends with dots.
+        const words = line.replace(/[.…]/g, " ").trim().split(/\s+/).filter(Boolean);
+        return /^[.…]|[.…]$/.test(line) && words.length >= 1 && words.length <= 3 && !/\(\d/.test(line);
+      }
+
+      function cleanSongLyrics(text) {
+        let src = String(text || "").replace(/\r\n?/g, "\n").replace(/[​-‍﻿]/g, "");
+        // Repeat markers that may wrap onto the next line: ||శ్రీ\nయేసుండు||
+        src = src.replace(/\|\|[^|]{0,60}\|\|/g, MARK);
+        // Quoted repeat markers: "ఎంత", “హల్లేలూయా”
+        src = src.replace(/["“”][^"“”\n]{1,40}["“”]/g, MARK);
+        src = src.replace(/\|\|/g, "");
+
+        const rawLines = src.split("\n").map((l) => l.replace(/\s+/g, " ").trim());
+        const markerCount = rawLines.filter((l) => l.includes(MARK) || isEllipsisMarker(l)).length;
+        // When the song has verse-end markers, they decide where verses end,
+        // and the empty lines (often one after every line on websites) are ignored.
+        const useBlankLines = markerCount < 2;
+
+        const items = []; // strings (lines) and null (verse break)
+        const pushBreak = () => { if (items.length && items[items.length - 1] !== null) items.push(null); };
+        const pushLine = (line) => {
+          line = line.replace(/^[.…\s]+/, "").replace(/[.…\s]+$/, "").trim();
+          if (line) items.push(line);
+        };
+
+        for (let line of rawLines) {
+          if (!line) { if (useBlankLines) pushBreak(); continue; }
+
+          if (LABEL_RE.test(line)) { pushBreak(); line = line.replace(LABEL_RE, "").trim(); if (!line) continue; }
+          if (NUMBER_RE.test(line)) { pushBreak(); line = line.replace(NUMBER_RE, "").trim(); if (!line) continue; }
+
+          if (line.includes(MARK)) {
+            const parts = line.split(MARK);
+            pushLine(parts[0]);
+            pushBreak();
+            const rest = parts.slice(1).join(" ").trim();
+            if (rest) pushLine(rest);
+            continue;
+          }
+          if (isEllipsisMarker(line)) { pushBreak(); continue; }
+          pushLine(line);
+        }
+
+        const verses = [];
+        let current = [];
+        for (const item of items) {
+          if (item === null) { if (current.length) verses.push(current.join("\n")); current = []; continue; }
+          const prev = current[current.length - 1];
+          // A single word left alone after a long line is a website line-wrap: join it back.
+          if (prev && !/\s/.test(item) && !/[(\d]/.test(item) && prev.split(" ").length >= 6) {
+            current[current.length - 1] = prev + " " + item;
+          } else {
+            current.push(item);
+          }
+        }
+        if (current.length) verses.push(current.join("\n"));
+        return verses.join("\n\n").trim();
+      }
+
+      // ---------- SONG CARDS ----------
+
+      // Keep lyrics already typed for songs whose title did not change.
+      function syncEntries(titles) {
+        const old = new Map(lyricEntries.map((e) => [e.title, e]));
+        lyricEntries = titles.map((title) => old.get(title) || { title, lyrics: "", added: false });
+      }
+
+      function badgeText(entry) {
+        if (entry.added) return "✓ Added to sheet";
+        if (entry.searching) return "⏳ Searching…";
+        if (entry.lyrics.trim()) {
+          if (entry.source === "library") return "📚 From library (" + entry.matchScore + "%), check";
+          if (entry.source === "web") return "🌐 From web (" + entry.matchScore + "%), check";
+          return "Lyrics entered";
+        }
+        return entry.notFound ? "❌ Not found, search manually" : "Needs lyrics";
+      }
+
+      function cardClass(entry) {
+        if (entry.added) return "lyric-card added";
+        if (entry.searching) return "lyric-card searching";
+        if (!entry.lyrics.trim()) return "lyric-card" + (entry.notFound ? " not-found" : "");
+        return "lyric-card " + (entry.source === "library" || entry.source === "web" ? "from-library" : "has-lyrics");
+      }
+
+      function hostOf(url) {
+        try { return new URL(url).hostname.replace(/^www\./, ""); } catch (_) { return url; }
+      }
+
+      function cardHTML(entry, i) {
+        const source = entry.source === "web" && entry.sourceUrl && entry.lyrics.trim()
+          ? `<a class="source-link" href="${escapeHTML(entry.sourceUrl)}" target="_blank" rel="noopener noreferrer">Source: ${escapeHTML(hostOf(entry.sourceUrl))} ↗</a>`
+          : "";
+        return `
+          <div class="${cardClass(entry)}" data-index="${i}">
+            <div class="lyric-card-head">
+              <span class="lyric-card-title">${i + 1}. ${escapeHTML(entry.title)}</span>
+              <span class="lyric-badge">${badgeText(entry)}</span>
+            </div>
+            <a class="btn-link" href="https://www.google.com/search?q=${encodeURIComponent(entry.title + " Telugu Christian song lyrics")}" target="_blank" rel="noopener noreferrer">🔍 Search this song</a>
+            ${source}
+            <textarea data-lyrics-index="${i}" placeholder="Paste the lyrics here, then check them.">${escapeHTML(entry.lyrics)}</textarea>
+          </div>`;
+      }
+
+      function bindCard(card) {
+        const area = card.querySelector("textarea[data-lyrics-index]");
+        area.addEventListener("input", (e) => {
+          const entry = lyricEntries[Number(e.target.dataset.lyricsIndex)];
+          entry.lyrics = e.target.value;
+          entry.notFound = false;
+          card.className = cardClass(entry);
+          card.querySelector(".lyric-badge").textContent = badgeText(entry);
+          saveDraft();
+        });
+      }
+
+      function renderLyricCards() {
+        if (!lyricEntries.length) {
+          lyricCards.innerHTML = '<div class="empty-songs">No songs found. Add song names in the Songs box above.</div>';
+          return;
+        }
+        lyricCards.innerHTML = lyricEntries.map(cardHTML).join("");
+        lyricCards.querySelectorAll(".lyric-card").forEach(bindCard);
+      }
+
+      // Redraw one card only (so typing in other cards is not disturbed).
+      function updateCard(i) {
+        const old = lyricCards.querySelector(`.lyric-card[data-index="${i}"]`);
+        if (!old) return renderLyricCards();
+        const wrap = document.createElement("div");
+        wrap.innerHTML = cardHTML(lyricEntries[i], i).trim();
+        const card = wrap.firstChild;
+        old.replaceWith(card);
+        bindCard(card);
+      }
+
+      // ---------- AUTOMATIC LYRICS SEARCH (needs the lyrics helper running on this PC) ----------
+      const LYRICS_API = location.protocol.startsWith("http") && location.port === "3000" ? "" : "http://localhost:3000";
+      const autoFindBtn = $("autoFindBtn");
+      const autoStatus = $("autoStatus");
+      let autoRunning = false;
+      let autoStop = false;
+
+      async function helperAvailable() {
+        try {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 2500);
+          const res = await fetch(LYRICS_API + "/api/health", { cache: "no-store", signal: ctrl.signal });
+          clearTimeout(timer);
+          return res.ok;
+        } catch (_) { return false; }
+      }
+
+      async function autoFindAll(startedByUpload) {
+        if (autoRunning) { autoStop = true; autoFindBtn.textContent = "Stopping…"; return; }
+        const todo = lyricEntries.map((e, i) => i).filter((i) => !lyricEntries[i].added && !lyricEntries[i].lyrics.trim());
+        if (!todo.length) {
+          if (!startedByUpload) autoStatus.textContent = "All songs already have lyrics.";
+          return;
+        }
+        if (!(await helperAvailable())) {
+          autoStatus.innerHTML = startedByUpload
+            ? "💡 Tip: start the <b>lyrics helper</b> (double-click <code>start-lyrics-helper.bat</code>) to find lyrics automatically."
+            : "⚠️ The lyrics helper is not running. Double-click <code>start-lyrics-helper.bat</code> in the project folder, keep that window open, then try again.";
+          return;
+        }
+
+        autoRunning = true;
+        autoStop = false;
+        autoFindBtn.textContent = "⏹ Stop searching";
+        let found = 0, done = 0;
+        for (const i of todo) {
+          if (autoStop) break;
+          const entry = lyricEntries[i];
+          if (!entry || entry.lyrics.trim() || entry.added) continue;
+          autoStatus.textContent = `🤖 Searching ${done + 1} of ${todo.length}: ${entry.title}`;
+          entry.searching = true;
+          updateCard(i);
+          try {
+            const res = await fetch(LYRICS_API + "/api/lyrics?title=" + encodeURIComponent(entry.title));
+            const data = await res.json();
+            if (lyricEntries[i] !== entry) continue; // list changed while searching
+            if (data.ok && data.lyrics && !entry.lyrics.trim()) {
+              entry.lyrics = data.lyrics;
+              entry.source = "web";
+              entry.sourceUrl = data.url;
+              entry.matchScore = data.score;
+              entry.notFound = false;
+              found++;
+            } else if (!entry.lyrics.trim()) {
+              entry.notFound = true;
+            }
+          } catch (_) {
+            entry.notFound = true;
+          }
+          entry.searching = false;
+          done++;
+          updateCard(i);
+          saveDraft();
+        }
+        lyricEntries.forEach((e, i) => { if (e.searching) { e.searching = false; updateCard(i); } });
+        autoRunning = false;
+        autoFindBtn.textContent = "🤖 Find all lyrics automatically";
+        const missing = lyricEntries.filter((e) => !e.lyrics.trim() && !e.added).length;
+        autoStatus.textContent = (autoStop ? "⏹ Stopped. " : "✅ Done. ") + `Found lyrics for ${found} of ${done} song(s).` +
+          (missing ? ` ${missing} still need lyrics: use 🔍 Search on those cards.` : " Please check each song, then add them to the sheet.");
+      }
+
+      function editDistance(a, b) {
+        const row = Array.from({ length: b.length + 1 }, (_, i) => i);
+        for (let i = 1; i <= a.length; i++) {
+          let prev = row[0];
+          row[0] = i;
+          for (let j = 1; j <= b.length; j++) {
+            const temp = row[j];
+            row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+            prev = temp;
+          }
+        }
+        return row[b.length];
+      }
+
+      // Detect section headings, allowing small OCR mistakes ("Sanga" → Songs, "Ottering" → Offering).
+      const HEADINGS = {
+        songs: { en: ["songs", "song"], te: ["సాంగ్స్", "పాటలు"] },
+        message: { en: ["message"], te: ["ప్రసంగం", "సందేశం", "వాక్యము"] },
+        offering: { en: ["offering"], te: ["కానుక", "అర్పణ", "కానుకలు"] }
+      };
+
+      function headingOf(line) {
+        const word = line.replace(/[:：.\-–—\s]+/g, "").toLocaleLowerCase();
+        if (!word || word.length > 12) return null;
+        for (const [section, names] of Object.entries(HEADINGS)) {
+          if (names.te.includes(word)) return section;
+          if (/^[a-z]+$/.test(word) && names.en.some((n) => editDistance(word, n) <= 2 && Math.abs(word.length - n.length) <= 2)) return section;
+        }
+        return null;
+      }
+
+      // Every line except the date and the headings (Songs / Message / Offering) is a song,
+      // kept in the same order as the image.
+      function organizeText() {
+        const lines = cleanLines(rawText.value);
+        const dates = [];
+        const allSongs = [];
+        const dateLine = /^(date\s*[:：;]?\s*|తేదీ\s*[:：]?\s*)/i;
+
+        for (const line of lines) {
+          if (headingOf(line)) continue;
+          if (dateLine.test(line)) { dates.push(line.replace(dateLine, "").trim()); continue; }
+          // Remove list numbering such as "1." or "2)" at the start of a line.
+          const cleaned = line.replace(/^\d{1,2}\s*[.)\-:]\s*/, "").trim();
+          if (cleaned) allSongs.push(cleaned);
+        }
+
+        serviceDate.value = dates.join(" ");
+        songNames.value = allSongs.join("\n");
+        syncEntries(allSongs);
+        const filled = autoFillFromLibrary();
+        sectionsBox.hidden = false;
+        renderLyricCards();
+        saveDraft();
+        addStatus.textContent = libraryMessage(filled);
+      }
+
+      // One reader is created and reused, so the second image is much faster.
+      let ocrWorkerPromise = null;
+      function getOcrWorker() {
+        if (!ocrWorkerPromise) {
+          ocrWorkerPromise = (async () => {
+            const worker = await Tesseract.createWorker("tel+eng", 1, {
+              logger: (m) => {
+                if (busy && m.status) importStatus.textContent = m.status + (m.progress ? " (" + Math.round(m.progress * 100) + "%)" : "…");
+              }
+            });
+            // PSM 6 = read the image as one block of text. The default (auto layout) skips
+            // coloured or short lines in service lists, so songs go missing.
+            await worker.setParameters({ tessedit_pageseg_mode: "6", preserve_interword_spaces: "1" });
+            return worker;
+          })().catch((err) => { ocrWorkerPromise = null; throw err; });
+        }
+        return ocrWorkerPromise;
+      }
+
+      // Screenshots of phone notes often have red dotted spell-check underlines under Telugu words.
+      // They make the reader drop whole lines. Remove small red marks (dots, underlines) but keep
+      // big red text such as a red "Songs" heading.
+      function removeSpellcheckMarks(ctx, w, h) {
+        const img = ctx.getImageData(0, 0, w, h);
+        const d = img.data;
+        const total = w * h;
+        const mask = new Uint8Array(total);
+        let redCount = 0;
+        for (let i = 0; i < total; i++) {
+          const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2];
+          if (r > 140 && r - g > 70 && r - b > 70) { mask[i] = 1; redCount++; }
+        }
+        if (!redCount) return;
+
+        const maxMarkHeight = Math.max(5, Math.round(w * 0.008)); // ~11px at 1400px wide
+        const stack = new Int32Array(total);
+        for (let start = 0; start < total; start++) {
+          if (mask[start] !== 1) continue;
+          // Flood-fill one red shape and measure its height.
+          let top = 0, pixels = [];
+          let minY = h, maxY = 0;
+          stack[top++] = start;
+          mask[start] = 2;
+          while (top) {
+            const p = stack[--top];
+            pixels.push(p);
+            const x = p % w, y = (p - x) / w;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+            for (let dy = -1; dy <= 1; dy++) {
+              const ny = y + dy;
+              if (ny < 0 || ny >= h) continue;
+              for (let dx = -1; dx <= 1; dx++) {
+                const nx = x + dx;
+                if (nx < 0 || nx >= w) continue;
+                const q = ny * w + nx;
+                if (mask[q] === 1) { mask[q] = 2; stack[top++] = q; }
+              }
+            }
+          }
+          if (maxY - minY + 1 <= maxMarkHeight) {
+            for (const p of pixels) { d[p * 4] = d[p * 4 + 1] = d[p * 4 + 2] = 255; }
+          }
+        }
+
+        // Also lighten the pale pink edge pixels the JPEG leaves around removed dots.
+        for (let i = 0; i < total; i++) {
+          if (mask[i]) continue;
+          const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2];
+          if (r > 200 && g > 120 && b > 120 && r - g > 30 && r - b > 30) { d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = 255; }
+        }
+        ctx.putImageData(img, 0, 0);
+      }
+
+      // Enlarge small images (e.g. WhatsApp screenshots) so small Telugu letters can be read.
+      async function prepareImage(file) {
+        try {
+          const bitmap = await createImageBitmap(file);
+          const scale = Math.min(5, Math.max(1, 1400 / bitmap.width));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(bitmap.width * scale);
+          canvas.height = Math.round(bitmap.height * scale);
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = "high";
+          ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+          if (bitmap.close) bitmap.close();
+          removeSpellcheckMarks(ctx, canvas.width, canvas.height);
+          return canvas;
+        } catch (_) {
+          return file;
+        }
+      }
+
+      async function readImage(file) {
+        if (busy) return;
+        if (!file || !file.type.startsWith("image/")) {
+          importStatus.textContent = "Please choose an image file.";
+          return;
+        }
+
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+        previewUrl = URL.createObjectURL(file);
+        importPreview.src = previewUrl;
+        importPreview.hidden = false;
+
+        if (!window.Tesseract) {
+          importStatus.textContent = "The image reader could not load. Check your internet connection and reload the page.";
+          return;
+        }
+
+        busy = true;
+        uploadZone.classList.add("busy");
+        importStatus.textContent = "Loading Telugu and English reader…";
+        try {
+          const worker = await getOcrWorker();
+          const image = await prepareImage(file);
+          const result = await worker.recognize(image);
+          rawText.value = result.data.text.trim();
+          organizeText();
+          importStatus.textContent = "✅ Image read: " + lyricEntries.length + " songs found. Check them below, because Telugu reading can make mistakes.";
+          setTimeout(() => autoFindAll(true), 0);
+        } catch (err) {
+          console.error(err);
+          importStatus.textContent = "Could not read that image. Try a clearer photo, or paste the text in the box below.";
+          rawTextBox.open = true;
+        } finally {
+          busy = false;
+          uploadZone.classList.remove("busy");
+          imageFile.value = "";
+        }
+      }
+
+      function addToSheet() {
+        const ready = lyricEntries.filter((e) => e.lyrics.trim() && !e.added);
+        if (!ready.length) {
+          addStatus.textContent = lyricEntries.some((e) => e.added)
+            ? "All songs with lyrics are already on the sheet."
+            : "Paste lyrics for at least one song first.";
+          return;
+        }
+        ready.forEach((entry) => {
+          const lyrics = cleanSongLyrics(entry.lyrics) || entry.lyrics.trim();
+          entry.lyrics = lyrics; // show the cleaned version on the card too
+          const title = entry.title.trim();
+          const firstLine = lyrics.split(/\r?\n/)[0].trim();
+          // The sheet uses the first lyric line as the heading, so put the title first if it is missing.
+          // Lyrics from the web or the library already start with the real song line.
+          const startsWithTitle = similarity(normalizeTitle(title), normalizeTitle(firstLine).slice(0, normalizeTitle(title).length + 4)) >= 0.5;
+          const body = entry.source === "web" || entry.source === "library" || startsWithTitle ? lyrics : title + "\n" + lyrics;
+          songs.push({ lyrics: body, sizeAdjust: 0 });
+          addToLibrary(title, lyrics, true);
+          entry.added = true;
+        });
+        saveLibrary();
+        renderSongsList();
+        generateSheets();
+        updateStats();
+        saveToStorage();
+        renderLyricCards();
+        saveDraft();
+        addStatus.textContent = "✅ " + ready.length + " song(s) added to the sheet below and saved to your library.";
+      }
+
+      function resetImport() {
+        if (!confirm("Start a new import? This clears the current service list and pasted lyrics (songs already on the sheet stay).")) return;
+        lyricEntries = [];
+        rawText.value = serviceDate.value = songNames.value = "";
+        importPreview.hidden = true;
+        if (autoRunning) autoStop = true;
+        importStatus.textContent = addStatus.textContent = autoStatus.textContent = "";
+        sectionsBox.hidden = true;
+        localStorage.removeItem(DRAFT_KEY);
+      }
+
+      function saveDraft() {
+        try {
+          localStorage.setItem(DRAFT_KEY, JSON.stringify({
+            rawText: rawText.value,
+            date: serviceDate.value.trim(),
+            songs: cleanLines(songNames.value),
+            lyricEntries,
+            updatedAt: new Date().toISOString()
+          }));
+        } catch (_) { /* storage full or unavailable */ }
+      }
+
+      function loadDraft() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
+          if (!saved) return;
+          rawText.value = saved.rawText || "";
+          serviceDate.value = saved.date || "";
+          songNames.value = Array.isArray(saved.songs) ? saved.songs.join("\n") : "";
+          if (Array.isArray(saved.lyricEntries)) {
+            lyricEntries = saved.lyricEntries.map((e) => ({ title: e.title || "", lyrics: e.lyrics || "", added: !!e.added, source: e.source, sourceUrl: e.sourceUrl, matchScore: e.matchScore, notFound: !!e.notFound }));
+          } else if (Array.isArray(saved.songs)) {
+            syncEntries(saved.songs);
+          }
+          if (lyricEntries.length || serviceDate.value) {
+            sectionsBox.hidden = false;
+            renderLyricCards();
+          }
+        } catch (_) { /* ignore broken saved data */ }
+      }
+
+      // Events
+      imageFile.addEventListener("change", () => readImage(imageFile.files && imageFile.files[0]));
+      uploadZone.addEventListener("click", (e) => { if (busy) e.preventDefault(); });
+      uploadZone.addEventListener("dragover", (e) => { e.preventDefault(); uploadZone.classList.add("drag-over"); });
+      uploadZone.addEventListener("dragleave", () => uploadZone.classList.remove("drag-over"));
+      uploadZone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        uploadZone.classList.remove("drag-over");
+        readImage(e.dataTransfer.files && e.dataTransfer.files[0]);
+      });
+      $("organizeBtn").addEventListener("click", () => {
+        if (!rawText.value.trim()) { importStatus.textContent = "Paste or type the service list text first."; return; }
+        organizeText();
+        importStatus.textContent = "✅ " + lyricEntries.length + " songs found.";
+        autoFindAll(true);
+      });
+      autoFindBtn.addEventListener("click", () => autoFindAll(false));
+      songNames.addEventListener("change", () => {
+        syncEntries(cleanLines(songNames.value));
+        const filled = autoFillFromLibrary();
+        renderLyricCards();
+        saveDraft();
+        if (filled) addStatus.textContent = libraryMessage(filled);
+      });
+      $("exportLibraryBtn").addEventListener("click", () => {
+        if (!library.length) { alert("The library is empty. Add some songs first."); return; }
+        exportLibrary();
+      });
+      $("importLibraryBtn").addEventListener("click", () => $("libraryFile").click());
+      $("libraryFile").addEventListener("change", (e) => {
+        importLibrary(e.target.files && e.target.files[0]);
+        e.target.value = "";
+      });
+      [serviceDate, rawText].forEach((el) => el.addEventListener("input", saveDraft));
+      $("addImportedBtn").addEventListener("click", addToSheet);
+      $("resetImportBtn").addEventListener("click", resetImport);
+
+      // Start: load library, and seed it once from songs already on the sheet.
+      loadLibrary();
+      if (!library.length && Array.isArray(songs)) {
+        songs.forEach((s) => s && s.lyrics && addToLibrary(s.lyrics.split(/\r?\n/)[0], s.lyrics, true));
+      }
+      saveLibrary();
+      loadDraft();
+    })();
   </script>
 </body>
 </html>
