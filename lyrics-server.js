@@ -30,11 +30,96 @@ function dice(a, b) {
   A.forEach((c, g) => { overlap += Math.min(c, B.get(g) || 0); });
   return (2 * overlap) / (a.length + b.length - 2);
 }
-// How well the lyrics' opening lines match the song title (0..1).
-function relevance(title, lyrics) {
+// ---------- titles written in English letters ("Neeve leka nenu lenu") ----------
+// Telugu text is turned into English letters, then both sides are reduced to a "sound key" that
+// ignores spelling differences (ee/i, oo/u, th/t, double letters…), so the two can be compared.
+const TE_CONS = {
+  "క": "k", "ఖ": "kh", "గ": "g", "ఘ": "gh", "ఙ": "n", "చ": "ch", "ఛ": "chh", "జ": "j", "ఝ": "jh", "ఞ": "n",
+  "ట": "t", "ఠ": "th", "డ": "d", "ఢ": "dh", "ణ": "n", "త": "t", "థ": "th", "ద": "d", "ధ": "dh", "న": "n",
+  "ప": "p", "ఫ": "ph", "బ": "b", "భ": "bh", "మ": "m", "య": "y", "ర": "r", "ఱ": "r", "ల": "l", "ళ": "l",
+  "ఴ": "l", "వ": "v", "శ": "sh", "ష": "sh", "స": "s", "హ": "h", "ౘ": "ts", "ౙ": "dz", "ౚ": "r"
+};
+const TE_VOWELS = { "అ": "a", "ఆ": "aa", "ఇ": "i", "ఈ": "ii", "ఉ": "u", "ఊ": "uu", "ఋ": "ru", "ౠ": "ruu", "ఌ": "lu", "ఎ": "e", "ఏ": "ee", "ఐ": "ai", "ఒ": "o", "ఓ": "oo", "ఔ": "au" };
+const TE_SIGNS = { "ా": "aa", "ి": "i", "ీ": "ii", "ు": "u", "ూ": "uu", "ృ": "ru", "ౄ": "ruu", "ె": "e", "ే": "ee", "ై": "ai", "ొ": "o", "ో": "oo", "ౌ": "au" };
+const VIRAMA = "్";
+
+function romanize(text) {
+  const ch = [...String(text || "")];
+  let out = "";
+  for (let i = 0; i < ch.length; i++) {
+    const c = ch[i], next = ch[i + 1];
+    if (TE_CONS[c]) {
+      out += TE_CONS[c];
+      if (TE_SIGNS[next]) { out += TE_SIGNS[next]; i++; }
+      else if (next === VIRAMA) i++;
+      else out += "a";
+    } else if (TE_VOWELS[c]) out += TE_VOWELS[c];
+    else if (c === "ం") out += TE_CONS[next] ? "n" : "m";
+    else if (c === "ఁ") out += "n";
+    else if (c === "ః") out += "h";
+    else out += c;
+  }
+  return out;
+}
+
+function soundKey(text) {
+  return romanize(text).toLowerCase()
+    .replace(/[^a-z]/g, "")
+    .replace(/chh|ch/g, "c").replace(/sh/g, "s").replace(/th/g, "t").replace(/dh/g, "d")
+    .replace(/kh/g, "k").replace(/gh/g, "g").replace(/ph/g, "p").replace(/bh/g, "b").replace(/jh/g, "j")
+    .replace(/w/g, "v").replace(/z/g, "j").replace(/q/g, "k").replace(/f/g, "p").replace(/x/g, "ks")
+    .replace(/[ei]/g, "i").replace(/[ou]/g, "u").replace(/y(?=i)/g, "")
+    .replace(/(.)\1+/g, "$1");
+}
+
+// Best match of the title anywhere inside a longer text (0..1).
+function bestWindow(t, text) {
+  if (t.length < 2 || text.length < 2) return 0;
+  if (text.length <= t.length + 4) return dice(t, text);
+  let best = 0;
+  for (let i = 0; i + t.length <= text.length; i++) best = Math.max(best, dice(t, text.slice(i, i + t.length)));
+  return best;
+}
+
+// How well a page matches the song title (0..1): the lyrics' opening lines, compared in Telugu
+// letters and by sound, and the page's title and web address (often "neeve-leka-nenu-lenu-lyrics").
+function relevance(title, lyrics, pageTitle, url) {
   const t = normalize(title);
+  const k = soundKey(title);
   const lines = lyrics.split("\n").filter(Boolean).slice(0, 12);
-  return Math.max(0, ...lines.map((l) => dice(t, normalize(l).slice(0, t.length + 4))));
+  let score = 0;
+  for (const l of lines) {
+    if (/[ఀ-౿]/.test(title)) score = Math.max(score, dice(t, normalize(l).slice(0, t.length + 4)));
+    score = Math.max(score, dice(k, soundKey(l).slice(0, k.length + 3)), bestWindow(k, soundKey(l)) * 0.9);
+  }
+  let slug = "";
+  try { slug = decodeURIComponent(new URL(url).pathname); } catch (_) {}
+  score = Math.max(score, bestWindow(k, soundKey(slug)) * 0.9, bestWindow(k, soundKey(pageTitle || "")) * 0.9);
+  return score;
+}
+
+// Song credit lines: writer, singer, music, album.
+const CREDIT_RE = /^(పాట\s*)?(రచయిత|రచన|గానం|గాయకులు|గాయకుడు|గాయని|సంగీతం|స్వరకల్పన|ఆల్బమ్|ఆల్బం|నిర్మాత)\s*[:：\-–]/;
+
+// Websites often put a Bible verse or other text above the song. Start the lyrics at the line
+// that matches the song title (when one clearly does) and drop everything before it.
+function trimToSong(title, lyrics) {
+  const lines = lyrics.split("\n");
+  const k = soundKey(title), t = normalize(title);
+  let bestIndex = -1, best = 0;
+  for (let i = 0; i < Math.min(lines.length, 25); i++) {
+    if (!lines[i]) continue;
+    let sc = dice(k, soundKey(lines[i]).slice(0, k.length + 3));
+    if (/[ఀ-౿]/.test(title)) sc = Math.max(sc, dice(t, normalize(lines[i]).slice(0, t.length + 4)));
+    if (sc > best + 0.05) { best = sc; bestIndex = i; }
+  }
+  if (bestIndex <= 0 || best < 0.55) return lyrics;
+  // Only cut when the text above is clearly not part of the song (a Bible verse or other prose),
+  // so a song whose title is a later line (e.g. the అను పల్లవి) keeps its opening lines.
+  const above = lines.slice(0, bestIndex).filter(Boolean);
+  const isProse = (l) => l.length > 70 || /[.;]\s/.test(l) || /[.;]$/.test(l);
+  if (!above.some(isProse)) return lyrics;
+  return lines.slice(bestIndex).join("\n").trim();
 }
 
 // Keep only real lyric lines: Telugu text, no site headings or mostly-English lines.
@@ -48,6 +133,7 @@ function cleanLyrics(text) {
     if (telugu < 3) continue;                                  // stray letters / English-only lines
     if (latin > telugu * 0.3) continue;                        // "… – Song Lyrics", transliteration headings
     if (/»|https?:|www\.|©|lyrics|download|mp3/i.test(line)) continue;
+    if (CREDIT_RE.test(line) || /^(తెలుగు|ఇంగ్లీష్|english|telugu)$/i.test(line)) continue; // "పాట రచయిత: …", language tabs
     if (out.length && out[out.length - 1] === line && line.length < 4) continue;
     out.push(line);
   }
@@ -75,6 +161,10 @@ function extractInPage() {
   return node.innerText || "";
 }
 
+function pageText(page) {
+  return page.evaluate(() => document.title).catch(() => "").then(async (pageTitle) => ({ pageTitle, text: cleanLyrics(await page.evaluate(extractInPage)) }));
+}
+
 // ---------- browser ----------
 let browserPromise = null;
 async function getBrowser() {
@@ -97,45 +187,92 @@ async function getBrowser() {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function searchLinks(page, query) {
-  const attempts = [
-    async () => {
-      await page.goto("https://lite.duckduckgo.com/lite/?q=" + encodeURIComponent(query), { waitUntil: "domcontentloaded", timeout: 20000 });
+// Search engines, tried in turn. A search engine sometimes blocks the helper after many searches
+// (it then returns no results), so the next one is used, and the one that worked is tried first next time.
+const ENGINES = [
+  {
+    name: "DuckDuckGo",
+    run: async (page, q) => {
+      await page.goto("https://lite.duckduckgo.com/lite/?q=" + encodeURIComponent(q), { waitUntil: "domcontentloaded", timeout: 20000 });
       return page.$$eval("a.result-link", (as) => as.map((a) => a.href));
-    },
-    async () => {
-      await page.goto("https://duckduckgo.com/?q=" + encodeURIComponent(query), { waitUntil: "domcontentloaded", timeout: 20000 });
+    }
+  },
+  {
+    name: "Yahoo",
+    run: async (page, q) => {
+      await page.goto("https://search.yahoo.com/search?p=" + encodeURIComponent(q), { waitUntil: "domcontentloaded", timeout: 20000 });
+      return page.$$eval("#web h3 a, #web .compTitle a", (as) => as.map((a) => a.href));
+    }
+  },
+  {
+    name: "Brave",
+    run: async (page, q) => {
+      await page.goto("https://search.brave.com/search?q=" + encodeURIComponent(q), { waitUntil: "domcontentloaded", timeout: 20000 });
+      await page.waitForSelector("#results a[href^='http']", { timeout: 8000 }).catch(() => {});
+      return page.$$eval("#results .snippet a[href^='http']", (as) => as.map((a) => a.href));
+    }
+  },
+  {
+    name: "DuckDuckGo (full)",
+    run: async (page, q) => {
+      await page.goto("https://duckduckgo.com/?q=" + encodeURIComponent(q), { waitUntil: "domcontentloaded", timeout: 20000 });
       await page.waitForSelector('a[data-testid="result-title-a"]', { timeout: 8000 }).catch(() => {});
       return page.$$eval('a[data-testid="result-title-a"]', (as) => as.map((a) => a.href));
     }
-  ];
-  for (let i = 0; i < attempts.length * 2; i++) {
-    try {
-      const raw = await attempts[i % attempts.length]();
-      const links = raw
-        .map((h) => { const m = h.match(/[?&]uddg=([^&]+)/); return m ? decodeURIComponent(m[1]) : h; })
-        .filter((u) => /^https?:/.test(u) && !SKIP_SITES.test(u) && !/duckduckgo\.com/.test(u));
-      if (links.length) return [...new Set(links)];
-    } catch (_) { /* try the next way */ }
-    await sleep(1500 * (i + 1));
+  }
+];
+let preferredEngine = 0;
+
+function realLink(h) {
+  let m = h.match(/[?&]uddg=([^&]+)/);           // DuckDuckGo redirect
+  if (m) return decodeURIComponent(m[1]);
+  m = h.match(/\/RU=([^/]+)\/R[KS]=/);            // Yahoo redirect
+  if (m) return decodeURIComponent(m[1]);
+  return h;
+}
+
+async function searchLinks(page, query) {
+  for (let cycle = 0; cycle < 2; cycle++) {
+    for (let n = 0; n < ENGINES.length; n++) {
+      const index = (preferredEngine + n) % ENGINES.length;
+      const engine = ENGINES[index];
+      try {
+        const links = (await engine.run(page, query))
+          .map(realLink)
+          .filter((u) => /^https?:/.test(u) && !SKIP_SITES.test(u) && !/duckduckgo\.com|yahoo\.com|brave\.com|bing\.com/.test(u));
+        if (links.length) {
+          if (index !== preferredEngine) console.log(`   (searching with ${engine.name} now)`);
+          preferredEngine = index;
+          return [...new Set(links)];
+        }
+      } catch (_) { /* engine failed, try the next one */ }
+      await sleep(500);
+    }
+    await sleep(3000);
   }
   return [];
 }
 
 async function readLyrics(page, url) {
   await page.goto(url, { waitUntil: "domcontentloaded", timeout: 20000 });
-  let text = cleanLyrics(await page.evaluate(extractInPage));
-  if (text.split("\n").filter(Boolean).length < 4) {
+  let result = await pageText(page);
+  if (result.text.split("\n").filter(Boolean).length < 4) {
     // Some sites load the lyrics a moment later.
     await page.waitForTimeout(2000);
     await page.reload({ waitUntil: "load", timeout: 20000 }).catch(() => {});
-    text = cleanLyrics(await page.evaluate(extractInPage));
+    result = await pageText(page);
   }
-  return text;
+  return result;
 }
 
 // Each retry round (the page checks up to 3 times) uses different search words and looks at more results.
 function queriesFor(title, attempt) {
+  if (!/[ఀ-౿]/.test(title)) {
+    // Title in English letters: ask for the Telugu-script lyrics.
+    if (attempt === 2) return [title + " lyrics in telugu", title + " telugu christian song lyrics telugu script"];
+    if (attempt >= 3) return [title + " jesus song telugu lyrics", '"' + title + '" lyrics', title + " song"];
+    return [title + " telugu christian song lyrics", title + " lyrics"];
+  }
   if (attempt === 2) return [title + " telugu christian lyrics", '"' + title + '" lyrics telugu'];
   if (attempt >= 3) return [title + " పాట lyrics", title + " jesus song lyrics in telugu", title];
   return [title + " lyrics", title + " telugu christian song lyrics"];
@@ -154,12 +291,13 @@ async function findLyrics(title, attempt = 1) {
       for (const url of links) {
         seen.add(url);
         try {
-          const lyrics = await readLyrics(page, url);
+          const { text: lyrics, pageTitle } = await readLyrics(page, url);
           const lines = lyrics.split("\n").filter(Boolean).length;
           if (lines < 4) continue;
-          const score = relevance(title, lyrics);
-          if (!best || score > best.score) best = { lyrics, url, score };
-          if (score >= 0.5) return best; // first good result wins
+          const score = relevance(title, lyrics, pageTitle, url);
+          if (process.env.DEBUG_LYRICS) console.log(`   ${Math.round(score * 100)}%  ${url}`);
+          if (!best || score > best.score) best = { lyrics: trimToSong(title, lyrics), url, score };
+          if (score >= 0.8) return best; // a clearly matching result wins; otherwise keep the best one
         } catch (_) { /* site failed, try the next result */ }
       }
       await sleep(1000);
