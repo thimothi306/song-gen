@@ -21,6 +21,10 @@ Add songs → reorder → auto-fit → print in perfect A4 layout.
 
 The import section is at the top of `index.html`. Upload a photo of the service list and it is read automatically (Telugu/English OCR in the browser with Tesseract.js), then sorted into date, songs, message and offering. Each song gets a search button and a box to paste lyrics; reviewed songs are added straight to the sheet.
 
+The image is read up to **3 times** with different reading settings, and any line a pass missed is added in its place. Reading stops early when a check finds nothing new. You can also paste a screenshot with **Ctrl+V**.
+
+You don't need an image: type or paste song names (one song, or many, one per line) in **✍️ Or type / paste song names** and click **🔎 Find these songs**. They are added to the current list (songs already there are skipped) and searched straight away.
+
 Every song you add is saved in a **song library** in the browser. Next time the same song appears in a service list, its lyrics are filled in automatically (matching tolerates small OCR mistakes). Use **Backup / Restore** to save the library as a file or move it to another device. OCR needs an internet connection the first time to load the language data.
 
 
@@ -34,7 +38,7 @@ Websites cannot search Google by themselves, so a small helper runs on your PC a
 **Start it:** double-click `start-lyrics-helper.bat` (first time it runs `npm install`). It opens http://localhost:3000. Keep the black window open.
 Needs: [Node.js](https://nodejs.org) and Google Chrome (or Edge).
 
-After an image is read, lyrics for all songs are searched automatically. You can also click **🤖 Find all lyrics automatically**. Each card shows the source website — always check the lyrics before printing.
+After an image is read, lyrics for all songs are searched automatically. You can also click **🤖 Find all lyrics automatically**. After each round the list is checked again: songs still without lyrics are searched again with different search words and more results, up to **3 rounds**. Songs still missing at the end are listed by name. Each card shows the source website — always check the lyrics before printing.
 
 ## Project Structure
 

@@ -670,6 +670,22 @@
       margin-bottom: 18px;
     }
 
+    .paste-songs-box {
+      margin-bottom: 14px;
+    }
+
+    .paste-songs-box label {
+      display: block;
+      font-weight: 700;
+      color: #4338ca;
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+
+    .paste-songs-box textarea {
+      min-height: 110px;
+    }
+
     .raw-text-box summary {
       cursor: pointer;
       font-weight: 700;
@@ -856,6 +872,14 @@
           </label>
 
           <div id="importStatus" class="import-status" role="status" aria-live="polite"></div>
+
+          <div class="paste-songs-box">
+            <label for="pasteSongs">✍️ Or type / paste song names (one song, or many songs one per line)</label>
+            <textarea id="pasteSongs" placeholder="Example:&#10;యేసు నామం&#10;స్తుతి పాడెద&#10;...&#10;&#10;Tip: you can also press Ctrl+V on this page to paste a screenshot."></textarea>
+            <div class="import-actions" style="margin-top: 8px;">
+              <button id="pasteSongsBtn" type="button">🔎 Find these songs</button>
+            </div>
+          </div>
 
           <details class="raw-text-box" id="rawTextBox">
             <summary>✏️ Recognized text (paste or correct it here)</summary>
@@ -1762,10 +1786,19 @@
             : "2) Then click the button again.");
       }
 
+      const SEARCH_ROUNDS = 3;
+      let autoAgain = false;
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+      const needsLyrics = (e) => e && !e.added && !e.lyrics.trim();
+
+      // Search every song that has no lyrics yet. After each round the list is checked again and the
+      // songs that are still missing are searched again with different search words, up to 3 rounds.
       async function autoFindAll(startedByUpload) {
-        if (autoRunning) { autoStop = true; autoFindBtn.textContent = "Stopping…"; return; }
-        const todo = lyricEntries.map((e, i) => i).filter((i) => !lyricEntries[i].added && !lyricEntries[i].lyrics.trim());
-        if (!todo.length) {
+        if (autoRunning) {
+          if (startedByUpload) { autoAgain = true; return; } // new songs added: search them after this run
+          autoStop = true; autoFindBtn.textContent = "Stopping…"; return;
+        }
+        if (!lyricEntries.some(needsLyrics)) {
           if (!startedByUpload) autoStatus.textContent = "All songs already have lyrics.";
           return;
         }
@@ -1779,42 +1812,63 @@
         autoRunning = true;
         autoStop = false;
         autoFindBtn.textContent = "⏹ Stop searching";
-        let found = 0, done = 0;
-        for (const i of todo) {
-          if (autoStop) break;
-          const entry = lyricEntries[i];
-          if (!entry || entry.lyrics.trim() || entry.added) continue;
-          autoStatus.textContent = `🤖 Searching ${done + 1} of ${todo.length}: ${entry.title}`;
-          entry.searching = true;
-          updateCard(i);
-          try {
-            const res = await fetch(LYRICS_API + "/api/lyrics?title=" + encodeURIComponent(entry.title), HELPER_FETCH);
-            const data = await res.json();
-            if (lyricEntries[i] !== entry) continue; // list changed while searching
-            if (data.ok && data.lyrics && !entry.lyrics.trim()) {
-              entry.lyrics = data.lyrics;
-              entry.source = "web";
-              entry.sourceUrl = data.url;
-              entry.matchScore = data.score;
-              entry.notFound = false;
-              found++;
-            } else if (!entry.lyrics.trim()) {
-              entry.notFound = true;
+        let found = 0, rounds = 0;
+        const tried = new Set();
+        do {
+          autoAgain = false;
+          for (let round = 1; round <= SEARCH_ROUNDS && !autoStop; round++) {
+            const todo = lyricEntries.filter(needsLyrics);
+            if (!todo.length) break;
+            rounds = Math.max(rounds, round);
+            if (round > 1) {
+              autoStatus.textContent = `🔁 Check ${round} of ${SEARCH_ROUNDS}: ${todo.length} song(s) still missing, searching again with different words…`;
+              await sleep(2000);
             }
-          } catch (_) {
-            entry.notFound = true;
+            let n = 0;
+            for (const entry of todo) {
+              if (autoStop) break;
+              n++;
+              const i = lyricEntries.indexOf(entry);
+              if (i < 0 || !needsLyrics(entry)) continue; // removed or filled while searching
+              tried.add(entry);
+              autoStatus.textContent = (round > 1 ? `🔁 Check ${round} of ${SEARCH_ROUNDS}, ` : "🤖 ") + `searching ${n} of ${todo.length}: ${entry.title}`;
+              entry.searching = true;
+              updateCard(i);
+              try {
+                const res = await fetch(LYRICS_API + "/api/lyrics?attempt=" + round + "&title=" + encodeURIComponent(entry.title), HELPER_FETCH);
+                const data = await res.json();
+                const lines = data.lyrics ? String(data.lyrics).split("\n").filter((l) => l.trim()).length : 0;
+                if (data.ok && lines >= 4 && !entry.lyrics.trim()) {
+                  entry.lyrics = data.lyrics;
+                  entry.source = "web";
+                  entry.sourceUrl = data.url;
+                  entry.matchScore = data.score;
+                  entry.notFound = false;
+                  found++;
+                } else if (!entry.lyrics.trim()) {
+                  entry.notFound = true;
+                }
+              } catch (_) {
+                entry.notFound = true;
+                await sleep(1500); // helper busy or restarting: give it a moment before the next song
+              }
+              entry.searching = false;
+              const j = lyricEntries.indexOf(entry);
+              if (j >= 0) updateCard(j);
+              saveDraft();
+            }
           }
-          entry.searching = false;
-          done++;
-          updateCard(i);
-          saveDraft();
-        }
+        } while (autoAgain && !autoStop);
+
         lyricEntries.forEach((e, i) => { if (e.searching) { e.searching = false; updateCard(i); } });
         autoRunning = false;
         autoFindBtn.textContent = "🤖 Find all lyrics automatically";
-        const missing = lyricEntries.filter((e) => !e.lyrics.trim() && !e.added).length;
-        autoStatus.textContent = (autoStop ? "⏹ Stopped. " : "✅ Done. ") + `Found lyrics for ${found} of ${done} song(s).` +
-          (missing ? ` ${missing} still need lyrics: use 🔍 Search on those cards.` : " Please check each song, then add them to the sheet.");
+        const missing = lyricEntries.filter(needsLyrics);
+        const checks = rounds > 1 ? ` (checked ${rounds} times)` : "";
+        autoStatus.textContent = (autoStop ? "⏹ Stopped. " : "✅ Done. ") + `Found lyrics for ${found} of ${tried.size} song(s)${checks}.` +
+          (missing.length
+            ? ` ${missing.length} still need lyrics: ${missing.map((e) => e.title).join(", ")}. Use 🔍 Search on those cards, or fix the song name and try again.`
+            : " All songs have lyrics. Please check each song, then add them to the sheet.");
       }
 
       function editDistance(a, b) {
@@ -1850,19 +1904,53 @@
 
       // Every line except the date and the headings (Songs / Message / Offering) is a song,
       // kept in the same order as the image.
-      function organizeText() {
-        const lines = cleanLines(rawText.value);
+      function parseServiceText(text) {
         const dates = [];
         const allSongs = [];
         const dateLine = /^(date\s*[:：;]?\s*|తేదీ\s*[:：]?\s*)/i;
 
-        for (const line of lines) {
+        for (const line of cleanLines(text)) {
           if (headingOf(line)) continue;
           if (dateLine.test(line)) { dates.push(line.replace(dateLine, "").trim()); continue; }
-          // Remove list numbering such as "1." or "2)" at the start of a line.
-          const cleaned = line.replace(/^\d{1,2}\s*[.)\-:]\s*/, "").trim();
-          if (cleaned) allSongs.push(cleaned);
+          // Remove list numbering / bullets such as "1.", "2)", "-", "•" at the start of a line.
+          const cleaned = line.replace(/^\d{1,2}\s*[.)\-:]\s*/, "").replace(/^[•●▪◦*\-–]\s*/, "").trim();
+          // Skip OCR noise: a song name needs at least 2 letters (Telugu or English).
+          if (cleaned && (cleaned.match(/[ఀ-౿A-Za-z]/g) || []).length >= 2) allSongs.push(cleaned);
         }
+        return { dates, allSongs };
+      }
+
+      // Typed or pasted song names: add them to the current list (skipping songs already there) and search.
+      function addPastedSongs() {
+        const box = $("pasteSongs");
+        const { allSongs } = parseServiceText(box.value);
+        if (!allSongs.length) { importStatus.textContent = "Type or paste at least one song name first."; box.focus(); return; }
+        const existing = cleanLines(songNames.value);
+        const known = existing.map(normalizeTitle);
+        const added = [];
+        for (const title of allSongs) {
+          const key = normalizeTitle(title);
+          if (known.some((k) => similarity(k, key) >= 0.9)) continue;
+          known.push(key);
+          added.push(title);
+        }
+        if (!added.length) { importStatus.textContent = "Those songs are already in the list below."; return; }
+        const all = existing.concat(added);
+        songNames.value = all.join("\n");
+        syncEntries(all);
+        const filled = autoFillFromLibrary();
+        sectionsBox.hidden = false;
+        renderLyricCards();
+        box.value = "";
+        saveDraft();
+        addStatus.textContent = libraryMessage(filled);
+        importStatus.textContent = "✅ " + added.length + " song(s) added to the list" + (added.length < allSongs.length ? " (" + (allSongs.length - added.length) + " were already there)" : "") + ". Searching lyrics…";
+        sectionsBox.scrollIntoView({ behavior: "smooth", block: "start" });
+        autoFindAll(true);
+      }
+
+      function organizeText() {
+        const { dates, allSongs } = parseServiceText(rawText.value);
 
         serviceDate.value = dates.join(" ");
         songNames.value = allSongs.join("\n");
@@ -1876,12 +1964,13 @@
 
       // One reader is created and reused, so the second image is much faster.
       let ocrWorkerPromise = null;
+      let ocrPassLabel = "";
       function getOcrWorker() {
         if (!ocrWorkerPromise) {
           ocrWorkerPromise = (async () => {
             const worker = await Tesseract.createWorker("tel+eng", 1, {
               logger: (m) => {
-                if (busy && m.status) importStatus.textContent = m.status + (m.progress ? " (" + Math.round(m.progress * 100) + "%)" : "…");
+                if (busy && m.status) importStatus.textContent = (ocrPassLabel ? ocrPassLabel + " — " : "") + m.status + (m.progress ? " (" + Math.round(m.progress * 100) + "%)" : "…");
               }
             });
             // PSM 6 = read the image as one block of text. The default (auto layout) skips
@@ -1949,10 +2038,10 @@
       }
 
       // Enlarge small images (e.g. WhatsApp screenshots) so small Telugu letters can be read.
-      async function prepareImage(file) {
+      async function prepareImage(file, targetWidth) {
         try {
           const bitmap = await createImageBitmap(file);
-          const scale = Math.min(5, Math.max(1, 1400 / bitmap.width));
+          const scale = Math.min(5, Math.max(1, (targetWidth || 1400) / bitmap.width));
           const canvas = document.createElement("canvas");
           canvas.width = Math.round(bitmap.width * scale);
           canvas.height = Math.round(bitmap.height * scale);
@@ -1964,10 +2053,70 @@
           ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
           if (bitmap.close) bitmap.close();
           removeSpellcheckMarks(ctx, canvas.width, canvas.height);
-          return canvas;
+          return { image: canvas, scale };
         } catch (_) {
-          return file;
+          return { image: file, scale: 1 };
         }
+      }
+
+      // The image is read up to 3 times with different settings, because one way of reading often
+      // skips a line (coloured, short or underlined). Lines found in a later pass are added in their
+      // place on the page; reading stops early when a pass finds nothing new.
+      const OCR_PASSES = [
+        { psm: "6", width: 1400, label: "1st read" },  // one block of text
+        { psm: "4", width: 2000, label: "2nd check" }, // one column, lines of different sizes
+        { psm: "3", width: 1700, label: "3rd check" }  // automatic layout
+      ];
+
+      function ocrLines(result, scale) {
+        const lines = (result.data.lines || []).map((l) => ({
+          text: String(l.text || "").replace(/\s+/g, " ").trim(),
+          conf: l.confidence || 0,
+          y0: l.bbox.y0 / scale,
+          y1: l.bbox.y1 / scale
+        })).filter((l) => l.text);
+        if (!lines.length) {
+          // No line positions available: keep the text order.
+          return cleanLines(result.data.text || "").map((text, i) => ({ text, conf: 100, y0: i * 100, y1: i * 100 + 90 }));
+        }
+        return lines;
+      }
+
+      // Add lines from a later pass that the earlier passes missed. A line counts as already found
+      // when it sits on the same row of the image or reads almost the same.
+      function mergeLines(base, extra) {
+        let added = 0;
+        for (const line of extra) {
+          if (line.conf < 45) continue; // later passes: only trust clear readings
+          const letters = (line.text.match(/[ఀ-౿A-Za-z]/g) || []).length;
+          if (letters < 2) continue;
+          const mid = (line.y0 + line.y1) / 2;
+          const key = normalizeTitle(line.text);
+          const known = base.some((b) => (mid >= b.y0 && mid <= b.y1) || similarity(normalizeTitle(b.text), key) >= 0.6);
+          if (known) continue;
+          base.push(line);
+          added++;
+        }
+        base.sort((a, b) => a.y0 - b.y0);
+        return added;
+      }
+
+      async function readImageVerified(worker, file) {
+        let lines = null;
+        for (let p = 0; p < OCR_PASSES.length; p++) {
+          const pass = OCR_PASSES[p];
+          ocrPassLabel = p === 0 ? "📖 Reading the image" : `🔁 ${pass.label} of 3: making sure no song was missed`;
+          importStatus.textContent = ocrPassLabel + "…";
+          await worker.setParameters({ tessedit_pageseg_mode: pass.psm, preserve_interword_spaces: "1" });
+          const { image, scale } = await prepareImage(file, pass.width);
+          const found = ocrLines(await worker.recognize(image), scale);
+          if (!lines) { lines = found; continue; }
+          const added = mergeLines(lines, found);
+          if (!added) break; // this check found nothing new, so the list is complete
+        }
+        ocrPassLabel = "";
+        await worker.setParameters({ tessedit_pageseg_mode: OCR_PASSES[0].psm });
+        return (lines || []).map((l) => l.text).join("\n");
       }
 
       async function readImage(file) {
@@ -1992,11 +2141,9 @@
         importStatus.textContent = "Loading Telugu and English reader…";
         try {
           const worker = await getOcrWorker();
-          const image = await prepareImage(file);
-          const result = await worker.recognize(image);
-          rawText.value = result.data.text.trim();
+          rawText.value = (await readImageVerified(worker, file)).trim();
           organizeText();
-          importStatus.textContent = "✅ Image read: " + lyricEntries.length + " songs found. Check them below, because Telugu reading can make mistakes.";
+          importStatus.textContent = "✅ Image read and checked: " + lyricEntries.length + " songs found. Check them below (Telugu reading can make mistakes). A song is missing? Type it in the box above.";
           setTimeout(() => autoFindAll(true), 0);
         } catch (err) {
           console.error(err);
@@ -2099,6 +2246,18 @@
         autoFindAll(true);
       });
       autoFindBtn.addEventListener("click", () => autoFindAll(false));
+      $("pasteSongsBtn").addEventListener("click", addPastedSongs);
+      $("pasteSongs").addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); addPastedSongs(); }
+      });
+      // Ctrl+V with a screenshot anywhere on the page reads it like an uploaded image.
+      document.addEventListener("paste", (e) => {
+        const items = Array.from((e.clipboardData && e.clipboardData.items) || []);
+        const img = items.find((it) => it.kind === "file" && it.type.startsWith("image/"));
+        if (!img) return; // normal text paste
+        e.preventDefault();
+        readImage(img.getAsFile());
+      });
       songNames.addEventListener("change", () => {
         syncEntries(cleanLines(songNames.value));
         const filled = autoFillFromLibrary();

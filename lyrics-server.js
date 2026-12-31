@@ -134,15 +134,25 @@ async function readLyrics(page, url) {
   return text;
 }
 
-async function findLyrics(title) {
+// Each retry round (the page checks up to 3 times) uses different search words and looks at more results.
+function queriesFor(title, attempt) {
+  if (attempt === 2) return [title + " telugu christian lyrics", '"' + title + '" lyrics telugu'];
+  if (attempt >= 3) return [title + " పాట lyrics", title + " jesus song lyrics in telugu", title];
+  return [title + " lyrics", title + " telugu christian song lyrics"];
+}
+
+async function findLyrics(title, attempt = 1) {
   const browser = await getBrowser();
   const context = await browser.newContext({ userAgent: USER_AGENT, locale: "en-IN" });
   const page = await context.newPage();
+  const maxResults = MAX_RESULTS_TO_TRY + (attempt - 1) * 2;
+  const seen = new Set();
   try {
     let best = null;
-    for (const query of [title + " lyrics", title + " telugu christian song lyrics"]) {
-      const links = (await searchLinks(page, query)).slice(0, MAX_RESULTS_TO_TRY);
+    for (const query of queriesFor(title, attempt)) {
+      const links = (await searchLinks(page, query)).filter((u) => !seen.has(u)).slice(0, maxResults);
       for (const url of links) {
+        seen.add(url);
         try {
           const lyrics = await readLyrics(page, url);
           const lines = lyrics.split("\n").filter(Boolean).length;
@@ -164,11 +174,12 @@ async function findLyrics(title) {
 // One search at a time, so the search engine does not block us.
 const cache = new Map();
 let queue = Promise.resolve();
-function findLyricsQueued(title) {
+function findLyricsQueued(title, attempt) {
   const key = normalize(title);
   if (cache.has(key)) return Promise.resolve(cache.get(key));
   const job = queue.then(async () => {
-    const result = await findLyrics(title);
+    if (cache.has(key)) return cache.get(key);
+    const result = await findLyrics(title, attempt);
     if (result) cache.set(key, result);
     await sleep(800);
     return result;
@@ -207,12 +218,13 @@ const server = http.createServer(async (req, res) => {
   if (url.pathname === "/api/lyrics") {
     const title = (url.searchParams.get("title") || "").trim();
     if (!title) return send(res, 400, { ok: false, error: "Missing title" });
+    const attempt = Math.min(3, Math.max(1, Number(url.searchParams.get("attempt")) || 1));
     const started = Date.now();
     try {
-      const result = await findLyricsQueued(title);
+      const result = await findLyricsQueued(title, attempt);
       const secs = ((Date.now() - started) / 1000).toFixed(1);
       if (!result) {
-        console.log(`✗ ${title}  (not found, ${secs}s)`);
+        console.log(`✗ ${title}  (not found, try ${attempt}, ${secs}s)`);
         return send(res, 200, { ok: false, error: "Not found" });
       }
       console.log(`✓ ${title}  (${Math.round(result.score * 100)}%, ${secs}s)  ${result.url}`);
